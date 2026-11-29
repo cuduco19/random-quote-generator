@@ -1,4 +1,4 @@
-import { fetchQuote, FALLBACK } from './api.js';
+import { fetchQuote, createQuote, toggleFavoriteQuote, FALLBACK } from './api.js';
 import { getHistory, addQuoteToHistory, clearStoredHistory } from './storage.js';
 import { renderQuote, renderHistory } from './render.js';
 
@@ -8,8 +8,15 @@ const newBtn = document.getElementById('new-quote');
 const copyBtn = document.getElementById('copy-btn');
 const tweetBtn = document.getElementById('tweet-btn');
 const clearHistoryBtn = document.getElementById('clear-history');
+const favoriteBtn = document.getElementById('favorite-quote');
+const categoryFilters = document.getElementById('category-filters');
+const toggleAddFormBtn = document.getElementById('toggle-add-form');
+const addQuoteForm = document.getElementById('add-quote-form');
+const addQuoteStatus = document.getElementById('add-quote-status');
 
 let quoteHistory = getHistory();
+let currentQuote = null;
+let selectedCategory = 'all';
 
 function saveToHistory(quote) {
     quoteHistory = addQuoteToHistory(quote);
@@ -22,7 +29,8 @@ async function newQuote() {
     quoteAuthor.textContent = '';
 
     try {
-        const q = await fetchQuote();
+        const q = await fetchQuote(3, 500, selectedCategory);
+        currentQuote = q;
         renderQuote(q);
         saveToHistory(q);
     } catch (err) {
@@ -65,6 +73,72 @@ clearHistoryBtn.addEventListener('click', () => {
 });
 
 newBtn.addEventListener('click', newQuote);
+
+if (categoryFilters) {
+    categoryFilters.addEventListener('click', (e) => {
+        const pill = e.target.closest('button[data-category]');
+        if (!pill) return;
+        selectedCategory = pill.dataset.category;
+        categoryFilters.querySelectorAll('.pill').forEach((btn) => {
+            btn.classList.toggle('active', btn === pill);
+        });
+        newQuote();
+    });
+}
+
+if (favoriteBtn) {
+    favoriteBtn.addEventListener('click', async () => {
+        if (!currentQuote?.id) return;
+        favoriteBtn.disabled = true;
+        try {
+            const updated = await toggleFavoriteQuote(currentQuote.id);
+            currentQuote = updated;
+            renderQuote(updated);
+        } catch (err) {
+            console.warn('Favorite toggle failed:', err);
+        } finally {
+            favoriteBtn.disabled = false;
+        }
+    });
+}
+
+if (toggleAddFormBtn && addQuoteForm) {
+    toggleAddFormBtn.addEventListener('click', () => {
+        const isHidden = addQuoteForm.hidden;
+        addQuoteForm.hidden = !isHidden;
+        toggleAddFormBtn.setAttribute('aria-expanded', String(isHidden));
+        toggleAddFormBtn.textContent = isHidden ? 'Close' : '+ Add Quote';
+    });
+
+    addQuoteForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const contentInput = document.getElementById('new-quote-content');
+        const authorInput = document.getElementById('new-quote-author');
+        const categoryInput = document.getElementById('new-quote-category');
+        const submitBtn = document.getElementById('submit-quote');
+
+        submitBtn.disabled = true;
+        addQuoteStatus.textContent = 'Saving...';
+
+        try {
+            const created = await createQuote({
+                content: contentInput.value,
+                author: authorInput.value,
+                categorySlug: categoryInput.value,
+            });
+            currentQuote = created;
+            renderQuote(created);
+            saveToHistory(created);
+            contentInput.value = '';
+            authorInput.value = '';
+            addQuoteStatus.textContent = 'Saved to database!';
+        } catch (err) {
+            addQuoteStatus.textContent = err.message || 'Could not save quote.';
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+}
 
 if (typeof jest !== 'undefined') {
     module.exports = {

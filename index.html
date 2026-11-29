@@ -3,37 +3,71 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1.0">
+        <meta name="api-base-url" content="http://localhost:5000">
         <title>Random Quote Generator</title>
-        <meta name="description" content="This page loads a random quote from a public API and lets the user get new quotes. It will also fall back to a local array if the API is unavailable.">
+        <meta name="description" content="This page loads a random quote from a REST API backed by PostgreSQL, lets you filter by category, save favorites, and add new quotes.">
         <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
-        
+
         <link rel="stylesheet" href="dist/styles/main.min.css">
-        
+
         <script type="module" src="dist/scripts/main.min.js"></script>
     </head>
     <body>
         <main>
             <div class="card" id="quote-card">
+                <div class="category-bar" id="category-filters" role="group" aria-label="Filter quotes by category">
+                    <button type="button" class="pill active" data-category="all">All</button>
+                    <button type="button" class="pill" data-category="programming">Programming</button>
+                    <button type="button" class="pill" data-category="wisdom">Wisdom</button>
+                    <button type="button" class="pill" data-category="leadership">Leadership</button>
+                    <button type="button" class="pill" data-category="mindset">Mindset</button>
+                </div>
+
+                <div class="quote-header">
+                    <span class="category-badge" id="quote-category" hidden></span>
+                    <button type="button" class="fav-btn" id="favorite-quote" aria-label="Toggle favorite" title="Save to favorites" hidden>☆</button>
+                </div>
+
                 <div role="region" aria-label="Random Quote" aria-live="polite">
                     <div class="quote" id="quote-text">Loading quote...</div>
                     <div class="author" id="quote-author"></div>
                 </div>
-                
+
                 <div class="controls">
-                    <button class="tweet" id="tweet-btn">Tweet</button>
-                    <button class="secondary" id="copy-btn">Copy</button>
-                    <button class="primary" id="new-quote">New Quote</button>
+                    <button type="button" class="tweet" id="tweet-btn">Tweet</button>
+                    <button type="button" class="secondary" id="toggle-add-form" aria-expanded="false">+ Add Quote</button>
+                    <button type="button" class="secondary" id="copy-btn">Copy</button>
+                    <button type="button" class="primary" id="new-quote">New Quote</button>
                 </div>
+
+                <form class="add-quote-form" id="add-quote-form" hidden>
+                    <label class="sr-only" for="new-quote-content">Quote text</label>
+                    <textarea id="new-quote-content" rows="2" maxlength="1000" placeholder="Write an inspiring quote..." required></textarea>
+                    <div class="add-quote-row">
+                        <label class="sr-only" for="new-quote-author">Author</label>
+                        <input type="text" id="new-quote-author" maxlength="120" placeholder="Author name" required />
+                        <label class="sr-only" for="new-quote-category">Category</label>
+                        <select id="new-quote-category">
+                            <option value="programming">Programming</option>
+                            <option value="wisdom">Wisdom</option>
+                            <option value="leadership">Leadership</option>
+                            <option value="mindset">Mindset</option>
+                        </select>
+                        <button type="submit" class="primary" id="submit-quote">Save</button>
+                    </div>
+                    <p class="form-status" id="add-quote-status" aria-live="polite"></p>
+                </form>
             </div>
+
             <!-- Quote History Section -->
             <div class="history-card">
                 <div class="history-header">
                     <h2>Recent Quotes</h2>
-                    <button class="secondary small-btn" id="clear-history">Clear</button>
+                    <button type="button" class="secondary small-btn" id="clear-history">Clear</button>
                 </div>
                 <ul class="history-list" id="history-list"></ul>
             </div>
