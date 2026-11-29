@@ -1,42 +1,58 @@
-# Random Quote Generator
+# Full-Stack Random Quote Generator
 
-A fast, resilient, and accessible quote generator built with modular vanilla JavaScript, exponential backoff retry logic, `localStorage` history, an `esbuild` asset pipeline, and automated Jest unit tests.
+A fast, resilient, and accessible full-stack quote management application built with modular vanilla ES6 JavaScript, an **ASP.NET Core 9 + PostgreSQL** REST API, OpenAPI/Swagger documentation, an `esbuild` asset pipeline, and automated **Jest + xUnit** test suites.
 
-## Live Demo
+## Live Demo & API Documentation
 
-- **Live Site:** [https://evancru-random-quote-generator.netlify.app](https://evancru-random-quote-generator.netlify.app)
+- **Live Site (Netlify):** [https://evancru-random-quote-generator.netlify.app](https://evancru-random-quote-generator.netlify.app)
+- **Live REST API (Render):** [https://quotes-api-pwr8.onrender.com](https://quotes-api-pwr8.onrender.com)
+- **Interactive Swagger UI:** [https://quotes-api-pwr8.onrender.com/swagger](https://quotes-api-pwr8.onrender.com/swagger)
 
 ## Features
 
-- **Dynamic Quote Fetching:** Asynchronously fetches random quotes from the [DummyJSON Quotes API](https://dummyjson.com/quotes/random).
+- **Custom .NET 9 + PostgreSQL REST API:** Relational schema (`Author`, `Category`, `Quote`) via Entity Framework Core with automatic startup seeding, category filtering, persistent favorites (`PATCH`), and quote creation (`POST`).
 - **Resilient Networking:** Features exponential backoff retry logic with equal jitter and a fallback to curated local quotes.
-- **Persistent History:** Saves the last 10 unique quotes in `localStorage` with keyboard navigation support.
-- **Sharing Tools:** Copy quotes to the clipboard or share directly to X (Twitter).
-- **Accessibility & Performance:** Semantic markup, `aria-live` announcements, focus management, and zero layout shift (96+ Lighthouse score).
-- **Testing:** Includes a 10-test Jest and `jsdom` test suite (with custom `esbuild` ES module transformation) covering rendering, storage, and API fallbacks.
+- **API Hardening & Observability:** Includes interactive OpenAPI/Swagger UI (`/swagger`), strict CORS allowlisting, per-IP fixed-window rate limiting (`60 req/min`), and a `/health` endpoint.
+- **Persistent History & Sharing:** Saves the last 10 unique quotes in `localStorage` with keyboard navigation support, clipboard copying, and X (Twitter) sharing.
+- **Accessibility & Performance:** Semantic markup, `aria-live` announcements, focus management, and minified `esbuild` bundles.
+- **Automated Testing & CI/CD:** Dual-job GitHub Actions pipeline running 10 Jest + `jsdom` front-end unit tests and 4 `xUnit` + SQLite relational integration tests.
 
 ## Project Structure
 
 ```text
 random-quote-generator/
-├── index.html                  # Semantic HTML5 markup
+├── .github/
+│   └── workflows/
+│       └── ci.yml                  # Dual-job GitHub Actions CI (Jest + xUnit)
+├── index.html                      # Semantic HTML5 markup & API base URL config
 ├── styles/
-│   ├── base.css                # Reset, layout, cards, and focus outlines
+│   ├── base.css                    # Reset, layout, cards, and focus outlines
 │   ├── components/
-│   │   ├── quote.css           # Quote display, author, and action buttons
-│   │   └── history.css         # Recent quotes card and list items
-│   └── main.css                # CSS entry point (@import partials)
+│   │   ├── quote.css               # Category pills, quote display, and add-quote form
+│   │   └── history.css             # Recent quotes card and list items
+│   └── main.css                    # CSS entry point (@import partials)
 ├── scripts/
-│   ├── api.js                  # API fetching, exponential backoff, and fallback quotes
-│   ├── storage.js              # localStorage quote history persistence
-│   ├── render.js               # DOM rendering for active quote and history list
-│   └── main.js                 # App state, event listeners, and startup
+│   ├── api.js                      # API client, exponential backoff, and fallback quotes
+│   ├── storage.js                  # localStorage quote history persistence
+│   ├── render.js                   # DOM rendering for active quote, badges, and history
+│   └── main.js                     # App state, event listeners, and startup
+├── server/
+│   ├── QuotesSolution.sln          # .NET 9 solution file
+│   ├── DockerFile                  # Multi-stage Docker build for Render
+│   ├── QuotesApi/
+│   │   ├── Controllers/            # QuotesController & CategoriesController
+│   │   ├── Data/                   # QuotesDbContext & DbSeeder
+│   │   ├── DTOs/                   # CreateQuoteRequest & QuoteDto
+│   │   ├── Models/                 # Author, Category, & Quote entities
+│   │   └── Program.cs              # Middleware, EF Core, CORS, Swagger, & rate limiting
+│   └── QuotesApi.Tests/
+│       └── QuotesIntegrationTests.cs # xUnit + SQLite integration tests
 ├── tests/
-│   └── test.js                 # Jest + jsdom unit tests
-├── dist/                       # Production build assets (generated by esbuild)
-├── jest.config.js              # Jest configuration
-├── esbuild-transformer.js      # Custom esbuild transformer for ES modules in Jest
-├── package.json                # Build scripts and dependencies
+│   └── test.js                     # Jest + jsdom unit tests
+├── dist/                           # Production build assets (generated by esbuild)
+├── jest.config.js                  # Jest configuration
+├── esbuild-transformer.js          # Custom esbuild transformer for ES modules in Jest
+├── package.json                    # Build scripts and dependencies
 └── README.md
 ```
 
@@ -44,22 +60,26 @@ random-quote-generator/
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/cuduco19/random-quote-generator.git
    cd random-quote-generator
    ```
-2. **Install dependencies & run tests:**
+2. **Front End (Install, Test & Build):**
    ```bash
    npm install
    npm test
-   ```
-3. **Build and preview:**
-   ```bash
    npm run build
+   ```
+3. **Back End (.NET 9 Integration Tests & Local API):**
+   ```bash
+   dotnet test server/QuotesSolution.sln
+   cd server/QuotesApi
+   dotnet run --urls "http://localhost:5000"
    ```
 
 ## Deployment
 
-Configured for static deployment on **Netlify** via GitHub (Publish directory: `.` / `dist/`).
+- **Front End:** Configured for static deployment on **Netlify** via GitHub (Publish directory: `.` / `dist/`).
+- **Back End:** Containerized via Docker on **Render** connected to **Neon Serverless PostgreSQL**.
 
 ## Author
 
