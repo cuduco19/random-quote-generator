@@ -108,6 +108,7 @@ if (toggleAddFormBtn && addQuoteForm) {
         addQuoteForm.hidden = !isHidden;
         toggleAddFormBtn.setAttribute('aria-expanded', String(isHidden));
         toggleAddFormBtn.textContent = isHidden ? 'Close' : '+ Add Quote';
+        if (addQuoteStatus) addQuoteStatus.textContent = '';
     });
 
     addQuoteForm.addEventListener('submit', async (e) => {
@@ -132,6 +133,11 @@ if (toggleAddFormBtn && addQuoteForm) {
             contentInput.value = '';
             authorInput.value = '';
             addQuoteStatus.textContent = 'Saved to database!';
+            setTimeout(() => {
+                if (addQuoteStatus.textContent === 'Saved to database!') {
+                    addQuoteStatus.textContent = '';
+                }
+            }, 5000);
         } catch (err) {
             addQuoteStatus.textContent = err.message || 'Could not save quote.';
         } finally {
