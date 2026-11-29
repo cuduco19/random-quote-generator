@@ -1,4 +1,7 @@
 function getApiBase() {
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (isLocal) return 'http://localhost:5000';
+
     const meta = document.querySelector('meta[name="api-base-url"]');
     const configured = meta?.getAttribute('content')?.trim();
     if (configured) return configured.replace(/\/$/, '');
