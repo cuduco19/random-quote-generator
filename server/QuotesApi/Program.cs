@@ -96,7 +96,7 @@ app.UseSwaggerUI();
 app.UseCors("FrontendPolicy");
 app.UseRateLimiter();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
+app.MapMethods("/health", ["GET", "HEAD"], () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
 app.MapControllers().RequireRateLimiting("per-ip");
 
 app.Run();

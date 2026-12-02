@@ -28,6 +28,17 @@ public class QuotesIntegrationTests : IClassFixture<QuotesApiFactory>
     }
 
     [Fact]
+    public async Task HeadHealthEndpoint_ReturnsHealthyWithEmptyBody()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Head, "/health");
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Empty(body);
+    }
+
+    [Fact]
     public async Task GetCategories_ReturnsSeededCategoriesWithCounts()
     {
         var categories = await _client.GetFromJsonAsync<List<CategoryDto>>("/api/categories");
